@@ -42,6 +42,10 @@ UNLOCK_UTC = GAME["unlock"].get("utc")        # set to e.g. "2026-11-19T05:00:00
 TARGET_LOCAL = GAME["unlock"]["local"]
 SRC = {x["key"]: x for x in GAME["sources"] + DATA.get("sources", [])}
 PAGES = ("home", "hw", "size", "help", "ext")
+SOLO_PAGES = ("kit", "music", "license")
+NOINDEX_PAGES = ("music", "license")
+with open("music.json", encoding="utf-8") as _m:
+    MUSIC = json.load(_m)
 
 LANG_ORDER = ["en", "de", "fr", "es", "it", "pl", "nl", "ar"]
 STORE = {
@@ -797,6 +801,9 @@ th{color:var(--teal);font-weight:600;font-size:.9rem}
 tbody tr:last-child td{border-bottom:0}
 ul.specs{padding-inline-start:20px}
 ul.specs li{margin:8px 0}
+.kit-note{}
+audio{width:100%;max-width:420px;margin:6px 0 10px}
+h3{font-size:1.1rem;margin:22px 0 6px}
 .kitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin:22px 0}
 .kit{margin:0}.kit img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
 .kit figcaption{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
@@ -817,6 +824,10 @@ def path_for(lang, page):
         return f"{base}ps5-storage/"
     if page == "kit":
         return "/creator-kit/"
+    if page == "music":
+        return "/music/"
+    if page == "license":
+        return "/music/license/"
     if page == "ext":
         return f"{base}ps5-storage/external-vs-internal/"
     if page == "size":
@@ -846,13 +857,13 @@ def hero(page):
 def layout(lang, page, title, desc, body, script=""):
     t = T[lang]
     direction = "rtl" if lang == "ar" else "ltr"
-    page_langs = ["en"] if page == "kit" else LANG_ORDER
+    page_langs = ["en"] if page in SOLO_PAGES else LANG_ORDER
     alts = "".join(
         f'<link rel="alternate" hreflang="{l}" href="{SITE_URL}{path_for(l, page)}">'
         for l in page_langs
     )
     alts += f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{path_for("en", page)}">'
-    langs = "" if page == "kit" else "".join(
+    langs = "" if page in SOLO_PAGES else "".join(
         f'<a href="{path_for(l, page)}" hreflang="{l}"{" class=on" if l == lang else ""}>{NATIVE[l]}</a>'
         for l in LANG_ORDER
     )
@@ -870,6 +881,7 @@ def layout(lang, page, title, desc, body, script=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} | {BRAND}</title>
 <meta name="description" content="{escape(desc)}">
+{'<meta name="robots" content="noindex,nofollow">' if page in NOINDEX_PAGES else ""}
 <link rel="canonical" href="{canonical}">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#4d52b8">
@@ -974,6 +986,81 @@ def kit_page():
 <p class="small">The sample images show placeholder titles. The downloads have no text, so add your own in any editor.</p>
 """
     return layout("en", "kit", "Free thumbnail backgrounds for crime game creators", "Four free Florida-dusk thumbnail backgrounds, 1280x720, for open-world crime game videos and streams. Original artwork.", body)
+
+
+def music_page():
+    stations = "".join(f"<li><b>{escape(x['name'])}</b>: {escape(x['mood'])}</li>" for x in MUSIC["stations"])
+    packs = ""
+    for pk in MUSIC["packs"]:
+        tr = "".join(
+            f'<li><b>{escape(x["title"])}</b> <span class="small">{escape(x.get("mood", ""))}</span>'
+            + (f'<br><audio controls preload="none" src="{escape(x["preview"])}"></audio>' if x.get("preview") else "")
+            + "</li>"
+            for x in pk["tracks"]
+        )
+        buy = (f'<p><a class="btn" href="{escape(pk["buy_url"])}" rel="noopener">Get the pack</a></p>' if pk.get("buy_url") else "")
+        packs += f"<h3>{escape(pk['name'])}</h3><p>{escape(pk['description'])}</p><ul class=\"specs\">{tr}</ul>{buy}"
+    if not packs:
+        packs = "<p>The first pack isn't on sale yet.</p>"
+    body = f"""
+<div class="note">Draft page. Not linked from the site and hidden from search engines until the first pack is ready.</div>
+<h1>Instrumental music for game creators</h1>
+<p class="sub">Original instrumental tracks for videos, streams and game projects, licensed so you can monetise your content without claims.</p>
+<h2>What each pack includes</h2>
+<ul class="specs">
+<li>Full tracks as MP3 and WAV.</li>
+<li>15, 30 and 60-second cutdowns for intros and Shorts.</li>
+<li>A version without bass, so your voice sits clearly on top.</li>
+<li>Short stings for transitions and reveals.</li>
+</ul>
+<h2>The stations</h2>
+<ul class="specs">{stations}</ul>
+<h2>How it's made</h2>
+<p>The tracks are made with AI-assisted tools, then arranged, edited and mastered by a human producer. Every pack says so in its credits.</p>
+<h2>Licensing</h2>
+<p>Buy a pack and use the music in monetised videos and streams on any platform. The full terms are in the <a href="{path_for("en", "license")}">license</a>.</p>
+<h2>Packs</h2>
+{packs}
+"""
+    return layout("en", "music", "Instrumental music for game creators", "Original instrumental tracks for videos, streams and game projects, with a simple creator license.", body)
+
+
+def license_page():
+    body = """
+<div class="note">DRAFT. This is not legal advice and has not been reviewed by a lawyer. Fill in the bracketed parts and have a lawyer check it before you sell anything.</div>
+<h1>Music license</h1>
+<p class="sub">Plain-language terms for tracks bought or downloaded from [BRAND NAME]. Last updated: [DATE].</p>
+<h2>1. Who grants this license</h2>
+<p>[YOUR LEGAL NAME OR COMPANY], [ADDRESS], [CONTACT EMAIL] ("we"). You are the person or company that bought or downloaded the track ("you").</p>
+<h2>2. What you can do</h2>
+<ul class="specs">
+<li>Use the tracks in videos, live streams, podcasts and social posts you publish on any platform, including monetised ones.</li>
+<li>Edit, shorten, loop and mix the tracks into your own content.</li>
+<li>Keep using the tracks in content you have already published, even if this license ends.</li>
+<li>The standard license covers one creator or one company. A game, app or commercial advertising campaign needs the developer license: [LINK OR PRICE].</li>
+</ul>
+<h2>3. What you can't do</h2>
+<ul class="specs">
+<li>Sell, share or upload the tracks on their own, in a pack or as a sample library.</li>
+<li>Register the tracks, or content that is mainly the tracks, with Content ID or any similar claiming or fingerprinting system.</li>
+<li>Claim you wrote or own the music.</li>
+<li>Use the tracks to train an AI model or to make a competing music library.</li>
+<li>Use the tracks in content that is unlawful, or that falsely suggests an artist or brand endorses it.</li>
+</ul>
+<h2>4. Claims on your videos</h2>
+<p>If a platform flags a video that uses a track you are licensed to use, email [CONTACT EMAIL] with the video link and your receipt. We will help clear it. [DECIDE: add the service that handles whitelisting, if any.]</p>
+<h2>5. Free tracks</h2>
+<p>Free tracks use the same terms. In return, put this in the video description: "Music: [BRAND NAME] ([URL])".</p>
+<h2>6. How the music is made</h2>
+<p>The tracks are made with AI-assisted tools and finished by a human producer. Copyright in works made partly with AI can be limited, so we don't promise exclusive rights, and other people may make similar music.</p>
+<h2>7. No warranty and limits</h2>
+<p>The tracks are provided as they are. We do not promise they suit your purpose or that nobody else will make a claim. To the extent the law allows, our liability is limited to the price you paid. [LAWYER: check this clause for German and EU consumer law.]</p>
+<h2>8. Ending this license</h2>
+<p>If you break these terms we can end your license. The rights in section 2 for already-published content stay in place unless the breach was serious.</p>
+<h2>9. Law and disputes</h2>
+<p>[LAWYER: choose governing law and courts.]</p>
+"""
+    return layout("en", "license", "Music license (draft)", "Draft creator license for DropClock instrumental music packs.", body)
 
 
 def help_page(lang):
@@ -1149,13 +1236,15 @@ def main():
         write(path_for(lang, "help"), help_page(lang))
         write(path_for(lang, "ext"), ext_page(lang))
     write(path_for("en", "kit"), kit_page())
+    write(path_for("en", "music"), music_page())
+    write(path_for("en", "license"), license_page())
     write("/sitemap.xml", sitemap())
     write("/robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     if os.path.isdir("static"):
         shutil.copytree("static", "dist", dirs_exist_ok=True)
     if GOOGLE_VERIFICATION_FILE:
         write("/" + GOOGLE_VERIFICATION_FILE, "google-site-verification: " + GOOGLE_VERIFICATION_FILE)
-    pages = len(LANG_ORDER) * len(PAGES) + 1
+    pages = len(LANG_ORDER) * len(PAGES) + 3
     print(f"Built {pages} pages in ./dist")
     if "example.com" in SITE_URL:
         print("WARNING: SITE_URL is still example.com - set your domain before deploying.")

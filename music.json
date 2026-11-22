@@ -1,0 +1,9 @@
+{
+  "packs": [],
+  "stations": [
+    {"name": "Dusk FM", "mood": "Warm synth and sunset drive. For cruising, travel and chill gameplay."},
+    {"name": "Night Run", "mood": "Heavy bass and tension. For chases, challenges and drag races."},
+    {"name": "Sol Latino", "mood": "Latin rhythms and bright guitar. For street scenes and road trips."},
+    {"name": "Boardwalk", "mood": "Mellow and sandy. For intros, guides and talking over gameplay."}
+  ]
+}
