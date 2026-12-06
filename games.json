@@ -15,7 +15,7 @@
         "utc": null
       },
       "storage_gb": 212,
-      "facts_checked": "2026-11-19",
+      "facts_checked": "2026-12-06",
       "sources": [
         {
           "key": "rockstar_preload",
@@ -32,7 +32,8 @@
           "title": "PlayStation Blog: Pre-load Grand Theft Auto VI on PS5 starting today",
           "url": "https://blog.playstation.com/2026/11/10/pre-load-grand-theft-auto-vi-on-ps5-starting-today/"
         }
-      ]
+      ],
+      "status": "launched"
     }
   ],
   "sources": [
@@ -45,6 +46,16 @@
       "key": "sony_m2",
       "title": "Sony: How to add an M.2 SSD to a PS5 console",
       "url": "https://www.playstation.com/en-us/support/hardware/ps5-install-m2-ssd/"
+    },
+    {
+      "key": "tomshardware",
+      "title": "Tom's Hardware: Best PS5 SSDs in 2026",
+      "url": "https://www.tomshardware.com/best-picks/best-ps5-ssds"
+    },
+    {
+      "key": "androidcentral",
+      "title": "Android Central: How to increase download speeds on PS5",
+      "url": "https://www.androidcentral.com/how-increase-download-speeds-ps5"
     }
   ]
 }

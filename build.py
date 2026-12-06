@@ -30,6 +30,10 @@ AFFILIATE_TAGS = {
     "amazon.nl": "dropclock-21",
 }
 
+# Optional per-page tracking IDs: {page: {store: tag}}. Create the IDs in Associates, then add them here,
+# e.g. {"ssd": {"amazon.de": "dropclock-ssd-21"}}. Any page/store not listed uses AFFILIATE_TAGS.
+PAGE_TAGS = {}
+
 # Google Search Console ownership file, served at /<name> (HTML-file verification).
 GOOGLE_VERIFICATION_FILE = "googleae33614df66708bc.html"
 # -----------------------------------------------------------------------------
@@ -41,7 +45,7 @@ GAME = next(g for g in DATA["games"] if g["slug"] == DATA["featured"])
 UNLOCK_UTC = GAME["unlock"].get("utc")        # set to e.g. "2026-11-19T05:00:00Z" once one official time exists
 TARGET_LOCAL = GAME["unlock"]["local"]
 SRC = {x["key"]: x for x in GAME["sources"] + DATA.get("sources", [])}
-PAGES = ("home", "hw", "size", "help", "ext")
+PAGES = ("home", "hw", "size", "help", "ext", "ssd")
 SOLO_PAGES = ("kit", "music", "license")
 NOINDEX_PAGES = ("music", "license")
 with open("music.json", encoding="utf-8") as _m:
@@ -741,6 +745,10 @@ for _lang, _extra in T2.items():
     T[_lang].update(_extra)
 for _lang, _extra in T3.items():
     T[_lang].update(_extra)
+from texts4 import T4, HEAT, CABLE_Q, ROUTER_Q
+for _lang, _extra in T4.items():
+    T[_lang].update(_extra)
+LAUNCHED = GAME.get("status") == "launched"
 
 
 def _finalize_texts():
@@ -830,14 +838,49 @@ def path_for(lang, page):
         return "/music/license/"
     if page == "ext":
         return f"{base}ps5-storage/external-vs-internal/"
+    if page == "ssd":
+        return f"{base}ps5-storage/best-ssd/"
     if page == "size":
         return f"{base}{GAME['slug']}/storage/"
     return f"{base}{GAME['slug']}/help/"
 
 
-def affiliate_url(lang, query):
+def tag_for(domain, page=None):
+    return PAGE_TAGS.get(page, {}).get(domain, AFFILIATE_TAGS[domain])
+
+
+def affiliate_url(lang, query, page=None):
     domain = STORE[lang]
-    return f"https://www.{domain}/s?k={quote_plus(query)}&tag={AFFILIATE_TAGS[domain]}"
+    return f"https://www.{domain}/s?k={quote_plus(query)}&tag={tag_for(domain, page)}"
+
+
+def buy_block(lang, page, heading, items, note=""):
+    """Affiliate buttons for one page: returns (html, script). items = [(label, query)].
+    Hidden when the store has no real tag yet (Arabic)."""
+    t = T[lang]
+    if AFFILIATE_TAGS[STORE[lang]].startswith("YOURTAG"):
+        return "", ""
+    btns = "".join(
+        f'<a class="btn" rel="sponsored nofollow noopener" target="_blank" data-q="{escape(q)}" href="{escape(affiliate_url(lang, q, page))}">{escape(label)}</a>'
+        for label, q in items
+    )
+    html = (f'<h2>{escape(heading)}</h2><div class="btns">{btns}</div>'
+            + (f'<p class="small">{escape(note)}</p>' if note else "")
+            + f'<p class="small">{escape(t["disclosure"])}</p>')
+    script = ""
+    if lang == "en":
+        cfg = json.dumps({"tags": {d: tag_for(d, page) for d in ("amazon.com", "amazon.co.uk", "amazon.ca", "amazon.de")}})
+        script = "<script>window.__CFG=" + cfg + ";" + STORE_JS + "</script>"
+    return html, script
+
+
+def gear_items(lang, which):
+    t = T[lang]
+    h = HEAT[lang]
+    q = {"ssd": f"WD Black SN850X 2TB {h}", "usb": "Samsung T7 portable SSD 1TB",
+         "cable": CABLE_Q[lang], "router": ROUTER_Q[lang]}
+    keys = ["ssd", "usb", "cable", "router"]
+    return [(t["gear"][keys.index(k)], q[k]) for k in which]
 
 
 HERO_SVG = '''<svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d52b8"/><stop offset=".45" stop-color="#8b63b9"/><stop offset=".75" stop-color="#e17fae"/><stop offset="1" stop-color="#f8b27c"/></linearGradient><radialGradient id="hg"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/></radialGradient></defs><rect width="800" height="220" fill="url(#hd)"/><circle cx="560" cy="150" r="130" fill="url(#hg)"/><rect x="420" y="106" width="56" height="70" fill="#f3d9e6"/><rect x="455.84000000000003" y="106" width="20.16" height="70" fill="#d8b3cf"/><rect x="414" y="106" width="68" height="7" fill="#d8b3cf"/><rect x="480" y="72" width="64" height="104" fill="#cfc2f3"/><rect x="520.96" y="72" width="23.04" height="104" fill="#a995e0"/><rect x="474" y="72" width="76" height="7" fill="#a995e0"/><rect x="492" y="94" width="16" height="24" rx="2" fill="#8b63b9" opacity=".7"/><rect x="548" y="94" width="52" height="82" fill="#fbe6c4"/><rect x="581.28" y="94" width="18.72" height="82" fill="#e6bfc4"/><rect x="542" y="94" width="64" height="7" fill="#e6bfc4"/><rect x="560" y="116" width="16" height="24" rx="2" fill="#8b63b9" opacity=".7"/><rect x="600" y="52" width="70" height="124" fill="#e8dcff"/><rect x="644.8" y="52" width="25.2" height="124" fill="#b9a6e8"/><rect x="594" y="52" width="82" height="7" fill="#b9a6e8"/><rect x="612" y="74" width="16" height="24" rx="2" fill="#8b63b9" opacity=".7"/><rect x="612" y="118" width="16" height="24" rx="2" fill="#8b63b9" opacity=".7"/><rect x="676" y="86" width="56" height="90" fill="#fbe6c4"/><rect x="711.84" y="86" width="20.16" height="90" fill="#e2b9c8"/><rect x="670" y="86" width="68" height="7" fill="#e2b9c8"/><rect x="688" y="108" width="16" height="24" rx="2" fill="#8b63b9" opacity=".7"/><g transform="translate(395,186) scale(0.4,0.4)" fill="#8a4a7e"><path d="M-9 0 C -8 -120, 6 -200, 2 -300 L 9 -300 C 14 -200, 8 -110, 12 0Z"/><path d="M0 -300 Q-79.3 -352.2 -147.7 -263.0 Q-83.2 -338.5 0 -300Z"/><path d="M0 -300 Q-75.8 -391.8 -148.4 -319.2 Q-87.5 -381.2 0 -300Z"/><path d="M0 -300 Q-34.4 -402.8 -79.5 -364.2 Q-53.0 -399.1 0 -300Z"/><path d="M0 -300 Q0.6 -399.4 -18.8 -377.0 Q-21.2 -404.3 0 -300Z"/><path d="M0 -300 Q36.0 -402.1 46.4 -379.7 Q15.0 -416.9 0 -300Z"/><path d="M0 -300 Q72.6 -395.7 117.1 -356.6 Q56.2 -418.4 0 -300Z"/><path d="M0 -300 Q81.3 -344.9 141.0 -288.3 Q73.8 -373.6 0 -300Z"/><path d="M0 -300 Q63.8 -301.5 118.8 -232.9 Q66.9 -331.3 0 -300Z"/><path d="M0 -300 Q-63.9 -315.0 -111.1 -221.9 Q-58.2 -301.7 0 -300Z"/><path d="M0 -300 Q53.4 -315.3 93.6 -276.6 Q49.5 -345.0 0 -300Z"/></g><g transform="translate(640,186) scale(0.4666666666666667,0.4666666666666667)" fill="#8a4a7e"><path d="M-9 0 C -8 -120, 6 -200, 2 -300 L 9 -300 C 14 -200, 8 -110, 12 0Z"/><path d="M0 -300 Q-79.3 -352.2 -147.7 -263.0 Q-83.2 -338.5 0 -300Z"/><path d="M0 -300 Q-75.8 -391.8 -148.4 -319.2 Q-87.5 -381.2 0 -300Z"/><path d="M0 -300 Q-34.4 -402.8 -79.5 -364.2 Q-53.0 -399.1 0 -300Z"/><path d="M0 -300 Q0.6 -399.4 -18.8 -377.0 Q-21.2 -404.3 0 -300Z"/><path d="M0 -300 Q36.0 -402.1 46.4 -379.7 Q15.0 -416.9 0 -300Z"/><path d="M0 -300 Q72.6 -395.7 117.1 -356.6 Q56.2 -418.4 0 -300Z"/><path d="M0 -300 Q81.3 -344.9 141.0 -288.3 Q73.8 -373.6 0 -300Z"/><path d="M0 -300 Q63.8 -301.5 118.8 -232.9 Q66.9 -331.3 0 -300Z"/><path d="M0 -300 Q-63.9 -315.0 -111.1 -221.9 Q-58.2 -301.7 0 -300Z"/><path d="M0 -300 Q53.4 -315.3 93.6 -276.6 Q49.5 -345.0 0 -300Z"/></g><g transform="translate(735,186) scale(0.31666666666666665,0.31666666666666665)" fill="#8a4a7e"><path d="M-9 0 C -8 -120, 6 -200, 2 -300 L 9 -300 C 14 -200, 8 -110, 12 0Z"/><path d="M0 -300 Q-79.3 -352.2 -147.7 -263.0 Q-83.2 -338.5 0 -300Z"/><path d="M0 -300 Q-75.8 -391.8 -148.4 -319.2 Q-87.5 -381.2 0 -300Z"/><path d="M0 -300 Q-34.4 -402.8 -79.5 -364.2 Q-53.0 -399.1 0 -300Z"/><path d="M0 -300 Q0.6 -399.4 -18.8 -377.0 Q-21.2 -404.3 0 -300Z"/><path d="M0 -300 Q36.0 -402.1 46.4 -379.7 Q15.0 -416.9 0 -300Z"/><path d="M0 -300 Q72.6 -395.7 117.1 -356.6 Q56.2 -418.4 0 -300Z"/><path d="M0 -300 Q81.3 -344.9 141.0 -288.3 Q73.8 -373.6 0 -300Z"/><path d="M0 -300 Q63.8 -301.5 118.8 -232.9 Q66.9 -331.3 0 -300Z"/><path d="M0 -300 Q-63.9 -315.0 -111.1 -221.9 Q-58.2 -301.7 0 -300Z"/><path d="M0 -300 Q53.4 -315.3 93.6 -276.6 Q49.5 -345.0 0 -300Z"/></g><rect y="176" width="800" height="44" fill="#4a3f94"/><rect y="175" width="800" height="5" fill="#f6cf7a" opacity=".7"/></svg>'''
@@ -923,23 +966,42 @@ def sources_block(lang, keys):
     )
 
 
+def calc_widget(lang):
+    t = T[lang]
+    html = (f'<h2>{escape(t["calc_h"])}</h2><p>{escape(t["calc_intro"])}</p>'
+            f'<p><label for="free">{escape(t["calc_label"])}</label> '
+            f'<input id="free" type="number" min="0" step="1" inputmode="numeric" style="font:inherit;padding:.4em .6em;border-radius:8px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);width:8em"></p>'
+            f'<p id="calcout" aria-live="polite" class="note">{escape(t["calc_empty"])}</p>')
+    cfg = json.dumps({"need": GAME.get("storage_gb", 0), "ok": t["calc_ok"], "short": t["calc_short"], "empty": t["calc_empty"]}, ensure_ascii=False)
+    js = ("<script>(function(){var C=" + cfg + ";var i=document.getElementById('free'),o=document.getElementById('calcout');"
+          "function u(){var v=parseFloat(i.value);if(isNaN(v)||v<0){o.textContent=C.empty;return;}"
+          "var s=v>=C.need?C.ok:C.short;var n=v>=C.need?v:Math.ceil(C.need-v);o.textContent=s.replace('{n}',n);}"
+          "i.addEventListener('input',u);})();</script>")
+    return html, js
+
+
 def size_page(lang):
     t = T[lang]
     pts = "".join(f"<li>{escape(x)}</li>" for x in t["size_points"])
+    calc_html, calc_js = calc_widget(lang)
+    buy_html, buy_js = buy_block(lang, "size", t["gear_h"], gear_items(lang, ["ssd", "usb"]), t["gear_note"])
     body = f"""
 <h1>{escape(t["size_h1"])}</h1>
 <p class="sub">{escape(t["size_intro"])}</p>
 <ul class="specs">{pts}</ul>
+{calc_html}
 <h2>{escape(t["size_next_h"])}</h2>
 <p>{escape(t["size_next"])}</p>
-<div class="btns"><a class="btn" href="{path_for(lang, "hw")}">{escape(t["nav_hw"])}</a> <a class="btn" href="{path_for(lang, "ext")}">{escape(t["ext_btn"])}</a></div>
+<div class="btns"><a class="btn" href="{path_for(lang, "ssd")}">{escape(t["ssd_btn"])}</a> <a class="btn" href="{path_for(lang, "ext")}">{escape(t["ext_btn"])}</a></div>
+{buy_html}
 {sources_block(lang, ["rockstar_preload", "rockstar_platforms"])}
 """
-    return layout(lang, "size", t["size_title"], t["size_desc"], body)
+    return layout(lang, "size", t["size_title"], t["size_desc"], body, buy_js + calc_js)
 
 
 def ext_page(lang):
     t = T[lang]
+    buy_html, buy_js = buy_block(lang, "ext", t["gear_h"], gear_items(lang, ["ssd", "usb"]), t["gear_note"])
     li = lambda k: "".join(f"<li>{escape(x)}</li>" for x in t[k])
     body = f"""
 <h1>{escape(t["ext_h1"])}</h1>
@@ -950,10 +1012,11 @@ def ext_page(lang):
 <ul class="specs">{li("ext_m2")}</ul>
 <h2>{escape(t["ext_pick_h"])}</h2>
 <ul class="specs">{li("ext_pick")}</ul>
-<div class="btns"><a class="btn" href="{path_for(lang, "hw")}">{escape(t["nav_hw"])}</a></div>
+<div class="btns"><a class="btn" href="{path_for(lang, "ssd")}">{escape(t["ssd_btn"])}</a> <a class="btn" href="{path_for(lang, "hw")}">{escape(t["nav_hw"])}</a></div>
+{buy_html}
 {sources_block(lang, ["sony_usb", "sony_m2"])}
 """
-    return layout(lang, "ext", t["ext_title"], t["ext_desc"], body)
+    return layout(lang, "ext", t["ext_title"], t["ext_desc"], body, buy_js)
 
 
 KIT_ITEMS = [
@@ -1067,6 +1130,8 @@ def help_page(lang):
     t = T[lang]
     ps5 = "".join(f"<li>{escape(x)}</li>" for x in t["help_ps5"])
     xbox = "".join(f"<li>{escape(x)}</li>" for x in t["help_xbox"])
+    slow = "".join(f"<li>{escape(x)}</li>" for x in t["slow"])
+    buy_html, buy_js = buy_block(lang, "help", t["slow_gear_h"], gear_items(lang, ["cable", "router"]))
     body = f"""
 <h1>{escape(t["help_h1"])}</h1>
 <p class="sub">{escape(t["help_intro"])}</p>
@@ -1076,12 +1141,57 @@ def help_page(lang):
 <ul class="specs">{xbox}</ul>
 <h2>{escape(t["help_more_h"])}</h2>
 <p>{escape(t["help_more"])}</p>
+<h2>{escape(t["slow_h"])}</h2>
+<p>{escape(t["slow_intro"])}</p>
+<ul class="specs">{slow}</ul>
+{buy_html}
+{sources_block(lang, ["rockstar_preload", "rockstar_platforms", "androidcentral"])}
+"""
+    return layout(lang, "help", t["help_title"], t["help_desc"], body, buy_js)
+
+
+def hub_page(lang):
+    t = T[lang]
+    cards = "".join(
+        f'<h2>{escape(t[h])}</h2><p>{escape(t[b])}</p><div class="btns"><a class="btn" href="{path_for(lang, pg)}">{escape(t[lbl])}</a></div>'
+        for h, b, pg, lbl in (("c1_h", "c1", "size", "nav_size"), ("c2_h", "c2", "help", "nav_help"), ("c3_h", "c3", "ssd", "ssd_btn"))
+    )
+    buy_html, buy_js = buy_block(lang, "home", t["gear_h"], gear_items(lang, ["ssd", "usb", "cable", "router"]), t["gear_note"])
+    body = f"""
+<h1>{escape(t["hub_h1"])}</h1>
+<p class="sub">{escape(t["hub_sub"])}</p>
+{cards}
+{buy_html}
 {sources_block(lang, ["rockstar_preload", "rockstar_platforms"])}
 """
-    return layout(lang, "help", t["help_title"], t["help_desc"], body)
+    return layout(lang, "home", t["hub_title"], t["hub_desc"], body, buy_js)
+
+
+def ssd_page(lang):
+    t = T[lang]
+    li = lambda k: "".join(f"<li>{escape(x)}</li>" for x in t[k])
+    h = HEAT[lang]
+    items = [("WD Black SN850X", f"WD Black SN850X 2TB {h}"), ("Samsung 990 Pro", f"Samsung 990 Pro 2TB {h}"), ("Addlink A93", "Addlink A93 2TB")]
+    buy_html, buy_js = buy_block(lang, "ssd", t["buy_h"], items, t["ssd_note"])
+    body = f"""
+<h1>{escape(t["ssd_h1"])}</h1>
+<p class="sub">{escape(t["ssd_intro"])}</p>
+<h2>{escape(t["ssd_req_h"])}</h2>
+<ul class="specs">{li("ssd_req")}</ul>
+<h2>{escape(t["ssd_picks_h"])}</h2>
+<ul class="specs">{li("ssd_picks")}</ul>
+{buy_html}
+<h2>{escape(t["ssd_avoid_h"])}</h2>
+<ul class="specs">{li("ssd_avoid")}</ul>
+<div class="btns"><a class="btn" href="{path_for(lang, "ext")}">{escape(t["ext_btn"])}</a></div>
+{sources_block(lang, ["sony_m2", "tomshardware"])}
+"""
+    return layout(lang, "ssd", t["ssd_title"], t["ssd_desc"], body, buy_js)
 
 
 def home_page(lang):
+    if LAUNCHED:
+        return hub_page(lang)
     t = T[lang]
     status = t["official"] if UNLOCK_UTC else t["note"]
     cd = "".join(f'<div><b id="cd{i}">--</b><span>{escape(label)}</span></div>' for i, label in enumerate(t["cd"]))
@@ -1139,7 +1249,7 @@ def hw_page(lang):
 <h2>{escape(t["specs_h"])}</h2>
 <ul class="specs">{specs}</ul>
 <p>{escape(t["xbox"])}</p>
-<div class="btns"><a class="btn" href="{path_for(lang, "ext")}">{escape(t["ext_btn"])}</a></div>
+<div class="btns"><a class="btn" href="{path_for(lang, "ssd")}">{escape(t["ssd_btn"])}</a> <a class="btn" href="{path_for(lang, "ext")}">{escape(t["ext_btn"])}</a></div>
 {buy_block}
 {sources_block(lang, ["sony_usb", "sony_m2"])}
 """
@@ -1235,6 +1345,7 @@ def main():
         write(path_for(lang, "size"), size_page(lang))
         write(path_for(lang, "help"), help_page(lang))
         write(path_for(lang, "ext"), ext_page(lang))
+        write(path_for(lang, "ssd"), ssd_page(lang))
     write(path_for("en", "kit"), kit_page())
     write(path_for("en", "music"), music_page())
     write(path_for("en", "license"), license_page())
