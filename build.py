@@ -825,7 +825,7 @@ nav a.on{color:#14081c;background:linear-gradient(90deg,var(--gold),var(--aprico
 .langs a.on{color:var(--gold);font-weight:700}
 .hero{position:relative;height:280px;margin:16px 0 0;overflow:hidden;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,225,107,.35)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(7,6,15,.78));pointer-events:none}
-.hero img,.hero svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero img,.hero svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
 .hero.small{height:160px}
 .kicker{display:inline-block;margin:22px 0 0;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .pill{display:inline-block;margin:18px 0 0;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
