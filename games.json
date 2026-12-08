@@ -5,10 +5,7 @@
       "slug": "gta-6",
       "name": "GTA 6",
       "release_date": "2026-11-19",
-      "platforms": [
-        "PS5",
-        "Xbox Series X|S"
-      ],
+      "platforms": ["PS5", "Xbox Series X|S"],
       "unlock": {
         "mode": "local_midnight",
         "local": "2026-11-19T00:00:00",
@@ -16,6 +13,7 @@
       },
       "storage_gb": 212,
       "facts_checked": "2026-12-06",
+      "status": "launched",
       "sources": [
         {
           "key": "rockstar_preload",
@@ -32,8 +30,22 @@
           "title": "PlayStation Blog: Pre-load Grand Theft Auto VI on PS5 starting today",
           "url": "https://blog.playstation.com/2026/11/10/pre-load-grand-theft-auto-vi-on-ps5-starting-today/"
         }
-      ],
-      "status": "launched"
+      ]
+    },
+    {
+      "slug": "example-upcoming",
+      "name": "Example Upcoming Title",
+      "release_date": "2027-03-15",
+      "platforms": ["PS5", "Xbox Series X|S", "PC"],
+      "unlock": {
+        "mode": "global_utc",
+        "local": null,
+        "utc": "2027-03-15T17:00:00Z"
+      },
+      "storage_gb": 95,
+      "facts_checked": "2026-12-06",
+      "status": "upcoming",
+      "sources": []
     }
   ],
   "sources": [

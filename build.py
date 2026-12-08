@@ -42,10 +42,11 @@ GOOGLE_VERIFICATION_FILE = "googleae33614df66708bc.html"
 with open("games.json", encoding="utf-8") as _f:
     DATA = json.load(_f)
 GAME = next(g for g in DATA["games"] if g["slug"] == DATA["featured"])
+GAMES = DATA["games"]  # full catalog for multi-game pages
 UNLOCK_UTC = GAME["unlock"].get("utc")        # set to e.g. "2026-11-19T05:00:00Z" once one official time exists
 TARGET_LOCAL = GAME["unlock"]["local"]
 SRC = {x["key"]: x for x in GAME["sources"] + DATA.get("sources", [])}
-PAGES = ("home", "hw", "size", "help", "ext", "ssd")
+PAGES = ("home", "hw", "size", "help", "ext", "ssd", "releases")
 SOLO_PAGES = ("kit", "music", "license")
 NOINDEX_PAGES = ("music", "license")
 with open("music.json", encoding="utf-8") as _m:
@@ -821,13 +822,19 @@ h3{font-size:1.1rem;margin:22px 0 6px}
 .small{color:var(--mut);font-size:.85rem}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+table.releases{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.95rem}
+table.releases th,table.releases td{padding:.6rem .5rem;text-align:start;border-bottom:1px solid #2a2f5a}
+table.releases th{font-weight:600;color:#aab}
+table.releases .muted{opacity:.6}
 """
 
 
-def path_for(lang, page):
+def path_for(lang, page, game_slug=None):
     base = "/" if lang == "en" else f"/{lang}/"
     if page == "home":
         return base
+    if page == "releases":
+        return f"{base}releases/"
     if page == "hw":
         return f"{base}ps5-storage/"
     if page == "kit":
@@ -840,9 +847,10 @@ def path_for(lang, page):
         return f"{base}ps5-storage/external-vs-internal/"
     if page == "ssd":
         return f"{base}ps5-storage/best-ssd/"
+    slug = game_slug or GAME["slug"]
     if page == "size":
-        return f"{base}{GAME['slug']}/storage/"
-    return f"{base}{GAME['slug']}/help/"
+        return f"{base}{slug}/storage/"
+    return f"{base}{slug}/help/"
 
 
 def tag_for(domain, page=None):
@@ -912,6 +920,7 @@ def layout(lang, page, title, desc, body, script=""):
     )
     nav = (
         f'<a href="{path_for(lang, "home")}"{" class=on" if page == "home" else ""}>{escape(t["nav_home"])}</a>'
+        f'<a href="{path_for(lang, "releases")}"{" class=on" if page == "releases" else ""}>{escape(t.get("nav_releases", "Releases"))}</a>'
         f'<a href="{path_for(lang, "size")}"{" class=on" if page == "size" else ""}>{escape(t["nav_size"])}</a>'
         f'<a href="{path_for(lang, "help")}"{" class=on" if page == "help" else ""}>{escape(t["nav_help"])}</a>'
         f'<a href="{path_for(lang, "hw")}"{" class=on" if page == "hw" else ""}>{escape(t["nav_hw"])}</a>'
@@ -939,6 +948,9 @@ def layout(lang, page, title, desc, body, script=""):
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>{CSS}</style>
+<!-- Privacy-respecting analytics placeholder. Uncomment and set your domain when ready.
+<script defer data-domain="yourdomain.com" src="https://plausible.io/js/script.js"></script>
+-->
 </head>
 <body>
 <div class="wrap">
@@ -1337,10 +1349,66 @@ def sitemap():
     )
 
 
+
+def releases_page(lang):
+    """Multi-game catalog / release calendar page. Foundation for multi-game support."""
+    t = T[lang]
+    rows = []
+    for g in GAMES:
+        status = g.get("status", "upcoming")
+        status_label = {
+            "launched": t.get("status_launched", "Launched"),
+            "upcoming": t.get("status_upcoming", "Upcoming"),
+            "early_access": t.get("status_ea", "Early Access"),
+        }.get(status, status)
+        date_str = fmt_date(lang, g["release_date"]) if g.get("release_date") else "—"
+        platforms = ", ".join(g.get("platforms", []))
+        size = g.get("storage_gb")
+        size_str = f"{size} GB" if size else "—"
+        # Link to deep pages only for the featured game for now (others can be expanded later)
+        if g["slug"] == GAME["slug"]:
+            links = (
+                f'<a href="{path_for(lang, "size", g["slug"])}">{escape(t.get("nav_size", "Storage"))}</a> · '
+                f'<a href="{path_for(lang, "help", g["slug"])}">{escape(t.get("nav_help", "Download help"))}</a>'
+            )
+        else:
+            links = f'<span class="muted">{escape(t.get("more_soon", "More pages soon"))}</span>'
+        rows.append(
+            f'<tr>'
+            f'<td><strong>{escape(g["name"])}</strong><br><span class="small">{escape(platforms)}</span></td>'
+            f'<td>{escape(date_str)}</td>'
+            f'<td>{escape(status_label)}</td>'
+            f'<td>{escape(size_str)}</td>'
+            f'<td>{links}</td>'
+            f'</tr>'
+        )
+    table = (
+        '<table class="releases">'
+        f'<thead><tr>'
+        f'<th>{escape(t.get("col_game", "Game"))}</th>'
+        f'<th>{escape(t.get("col_date", "Release"))}</th>'
+        f'<th>{escape(t.get("col_status", "Status"))}</th>'
+        f'<th>{escape(t.get("col_size", "Storage"))}</th>'
+        f'<th>{escape(t.get("col_tools", "Tools"))}</th>'
+        f'</tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table>'
+    )
+    body = f"""
+<h1>{escape(t.get("releases_h1", "Game releases & prep tools"))}</h1>
+<p class="sub">{escape(t.get("releases_sub", "Upcoming and recent titles with storage sizes, unlock info and preparation tools. Every claim is sourced."))}</p>
+{table}
+<p class="small">{escape(t.get("releases_note", "Deep pages (storage calculator, download help, SSD guide) are currently available for the featured title. More games will get the same treatment as data is verified."))}</p>
+"""
+    title = t.get("releases_title", "Game releases calendar & storage tools")
+    desc = t.get("releases_desc", "Track upcoming game releases, storage requirements and launch preparation tools across platforms.")
+    return layout(lang, "releases", title, desc, body)
+
+
 def main():
     shutil.rmtree("dist", ignore_errors=True)
     for lang in LANG_ORDER:
         write(path_for(lang, "home"), home_page(lang))
+        write(path_for(lang, "releases"), releases_page(lang))
         write(path_for(lang, "hw"), hw_page(lang))
         write(path_for(lang, "size"), size_page(lang))
         write(path_for(lang, "help"), help_page(lang))
@@ -1362,6 +1430,52 @@ def main():
     if any(v.startswith("YOURTAG") for v in AFFILIATE_TAGS.values()):
         print("NOTE: stores with placeholder tags (YOURTAG-*) show no buy links until you set a real tag.")
 
+
+
+
+# --- Multi-game / releases page strings (minimal, expand with full translations later) ---
+for _lang in LANG_ORDER:
+    T.setdefault(_lang, {})
+    T[_lang].setdefault("nav_releases", {
+        "en": "Releases", "de": "Releases", "fr": "Sorties", "es": "Lanzamientos",
+        "it": "Uscite", "pl": "Premiera", "nl": "Releases", "ar": "الإصدارات"
+    }.get(_lang, "Releases"))
+    T[_lang].setdefault("releases_h1", {
+        "en": "Game releases & prep tools", "de": "Spielveröffentlichungen & Vorbereitung",
+        "fr": "Sorties de jeux & outils de préparation", "es": "Lanzamientos y herramientas de preparación",
+        "it": "Uscite e strumenti di preparazione", "pl": "Premiera gier i narzędzia",
+        "nl": "Game releases & voorbereiding", "ar": "إصدارات الألعاب وأدوات التحضير"
+    }.get(_lang, "Game releases & prep tools"))
+    T[_lang].setdefault("releases_sub", {
+        "en": "Upcoming and recent titles with storage sizes, unlock info and preparation tools. Every claim is sourced.",
+        "de": "Kommende und aktuelle Titel mit Speichergrößen, Freischaltzeiten und Vorbereitungswerkzeugen. Jede Angabe ist belegt.",
+        "fr": "Titres à venir et récents avec tailles de stockage, horaires de déblocage et outils de préparation. Chaque affirmation est sourcée.",
+        "es": "Títulos próximos y recientes con tamaños de almacenamiento, horarios de desbloqueo y herramientas. Cada dato tiene fuente.",
+        "it": "Titoli in uscita e recenti con dimensioni di storage, orari di sblocco e strumenti. Ogni affermazione è documentata.",
+        "pl": "Nadchodzące i niedawne tytuły z rozmiarami, czasem odblokowania i narzędziami. Każda informacja ma źródło.",
+        "nl": "Aankomende en recente titels met opslaggroottes, unlock-tijden en voorbereidingstools. Elke claim is bronvermeld.",
+        "ar": "عناوين قادمة وحديثة مع أحجام التخزين وأوقات الفتح وأدوات التحضير. كل معلومة موثقة."
+    }.get(_lang, "Upcoming and recent titles with storage sizes, unlock info and preparation tools. Every claim is sourced."))
+    T[_lang].setdefault("releases_title", "Game releases calendar & storage tools")
+    T[_lang].setdefault("releases_desc", "Track upcoming game releases, storage requirements and launch preparation tools across platforms.")
+    T[_lang].setdefault("col_game", {"en": "Game", "de": "Spiel", "fr": "Jeu", "es": "Juego", "it": "Gioco", "pl": "Gra", "nl": "Game", "ar": "اللعبة"}.get(_lang, "Game"))
+    T[_lang].setdefault("col_date", {"en": "Release", "de": "Release", "fr": "Sortie", "es": "Fecha", "it": "Data", "pl": "Data", "nl": "Release", "ar": "الإصدار"}.get(_lang, "Release"))
+    T[_lang].setdefault("col_status", {"en": "Status", "de": "Status", "fr": "Statut", "es": "Estado", "it": "Stato", "pl": "Status", "nl": "Status", "ar": "الحالة"}.get(_lang, "Status"))
+    T[_lang].setdefault("col_size", {"en": "Storage", "de": "Speicher", "fr": "Stockage", "es": "Almacenamiento", "it": "Spazio", "pl": "Pojemność", "nl": "Opslag", "ar": "التخزين"}.get(_lang, "Storage"))
+    T[_lang].setdefault("col_tools", {"en": "Tools", "de": "Tools", "fr": "Outils", "es": "Herramientas", "it": "Strumenti", "pl": "Narzędzia", "nl": "Tools", "ar": "أدوات"}.get(_lang, "Tools"))
+    T[_lang].setdefault("status_launched", {"en": "Launched", "de": "Erschienen", "fr": "Sorti", "es": "Lanzado", "it": "Uscito", "pl": "Wydana", "nl": "Uitgebracht", "ar": "تم الإصدار"}.get(_lang, "Launched"))
+    T[_lang].setdefault("status_upcoming", {"en": "Upcoming", "de": "Demnächst", "fr": "À venir", "es": "Próximamente", "it": "In arrivo", "pl": "Nadchodząca", "nl": "Binnenkort", "ar": "قادم"}.get(_lang, "Upcoming"))
+    T[_lang].setdefault("more_soon", {"en": "More pages soon", "de": "Weitere Seiten bald", "fr": "Plus de pages bientôt", "es": "Más páginas pronto", "it": "Altre pagine a breve", "pl": "Więcej stron wkrótce", "nl": "Meer pagina's binnenkort", "ar": "المزيد قريباً"}.get(_lang, "More pages soon"))
+    T[_lang].setdefault("releases_note", {
+        "en": "Deep pages (storage calculator, download help, SSD guide) are currently available for the featured title. More games will get the same treatment as data is verified.",
+        "de": "Ausführliche Seiten (Speicherrechner, Download-Hilfe, SSD-Guide) gibt es derzeit für den hervorgehobenen Titel. Weitere Spiele folgen, sobald die Daten geprüft sind.",
+        "fr": "Les pages détaillées (calculateur de stockage, aide au téléchargement, guide SSD) sont disponibles pour le titre mis en avant. D'autres jeux suivront une fois les données vérifiées.",
+        "es": "Las páginas detalladas (calculadora de almacenamiento, ayuda de descarga, guía SSD) están disponibles para el título destacado. Más juegos se añadirán cuando se verifiquen los datos.",
+        "it": "Le pagine approfondite (calcolatore di spazio, aiuto download, guida SSD) sono disponibili per il titolo in evidenza. Altri giochi arriveranno man mano che i dati vengono verificati.",
+        "pl": "Szczegółowe strony (kalkulator pamięci, pomoc przy pobieraniu, przewodnik SSD) są dostępne dla wyróżnionego tytułu. Kolejne gry pojawią się po weryfikacji danych.",
+        "nl": "Uitgebreide pagina's (opslagcalculator, downloadhulp, SSD-gids) zijn beschikbaar voor de uitgelichte titel. Meer games volgen zodra de data is geverifieerd.",
+        "ar": "الصفحات التفصيلية (حاسبة التخزين، مساعدة التحميل، دليل SSD) متاحة حالياً للعنوان المميز. ستُضاف ألعاب أخرى بعد التحقق من البيانات."
+    }.get(_lang, "Deep pages are currently available for the featured title. More games will get the same treatment as data is verified."))
 
 if __name__ == "__main__":
     main()
