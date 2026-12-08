@@ -760,7 +760,7 @@ for _lang, _extra in T2.items():
 for _lang, _extra in T3.items():
     T[_lang].update(_extra)
 from texts4 import T4, HEAT, CABLE_Q, ROUTER_Q
-from texts_landings import COPY, POINTS
+from texts_landings import COPY, POINTS, DROP
 for _lang, _extra in T4.items():
     T[_lang].update(_extra)
 LAUNCHED = GAME.get("status") == "launched"
@@ -776,6 +776,34 @@ def points(lang, key):
     rows = POINTS[key].get(lang) or POINTS[key]["en"]
     size = str(GAME.get("storage_gb") or "—")
     return [row.replace("{size}", size) for row in rows]
+
+
+def D(lang, key):
+    return DROP[key].get(lang) or DROP[key]["en"]
+
+
+def ananta_block(lang, linked=True):
+    buttons = ""
+    if linked:
+        buttons = (
+            f'<div class="btns"><a class="btn" href="{path_for(lang, "g-next")}">{escape(C(lang, "cta_read"))}</a>'
+            f'<a class="btn ghost" href="{path_for(lang, "releases")}">{escape(C(lang, "cta_cal"))}</a></div>'
+        )
+    return f"""
+<span class="pill">{escape(D(lang, "kicker"))}</span>
+<h1>{escape(D(lang, "h1"))}</h1>
+<p class="sub">{escape(D(lang, "sub"))}</p>
+<div class="pair">
+<img src="/ananta-night.jpg" alt="">
+<div>
+<p>{escape(D(lang, "where"))}</p>
+<p class="note">{escape(D(lang, "size"))}</p>
+</div>
+</div>
+<p class="small">{escape(D(lang, "night"))}</p>
+{buttons}
+<p class="small">{escape(D(lang, "art"))}</p>
+"""
 
 
 def _finalize_texts():
@@ -826,7 +854,12 @@ nav a.on{color:#14081c;background:linear-gradient(90deg,var(--gold),var(--aprico
 .hero{position:relative;height:280px;margin:16px 0 0;overflow:hidden;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,225,107,.35)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(7,6,15,.78));pointer-events:none}
 .hero img,.hero svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
-.hero.small{height:160px}
+.hero.city{height:440px}
+.hero.city img{object-position:center 42%}
+.hero.city::after{background:linear-gradient(180deg,transparent 55%,rgba(7,6,15,.88))}
+.pair{display:grid;grid-template-columns:1fr;gap:14px;margin:16px 0 8px}
+@media(min-width:740px){.pair{grid-template-columns:1.15fr .85fr;align-items:center}}
+.pair img{width:100%;height:240px;object-fit:cover;object-position:center;border-radius:18px;border:1px solid var(--line)}
 .kicker{display:inline-block;margin:22px 0 0;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .pill{display:inline-block;margin:18px 0 0;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 h1{font:900 clamp(2rem,6vw,3.3rem)/1.02 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;margin:8px 0 10px;text-wrap:balance}
@@ -954,14 +987,16 @@ FAVICON = (
 
 
 def hero(page):
-    if page in ("gear", "ssd", "hw", "ext", "g-perf"):
-        src = "/gear.jpg"
+    if page in ("home", "g-next"):
+        src, kind = "/ananta-day.jpg", " city"
+    elif page in ("gear", "ssd", "hw", "ext", "g-perf"):
+        src, kind = "/gear.jpg", ""
     elif page in ("guides", "g-money", "g-miss"):
-        src = "/guides.jpg"
+        src, kind = "/guides.jpg", ""
     else:
-        src = "/hero.jpg"
-    small = "" if page in ("home", "guides", "gear", "releases") else " small"
-    return f'<div class="hero{small}" aria-hidden="true"><img src="{src}" alt=""></div>'
+        src, kind = "/hero.jpg", ""
+    small = "" if page in ("home", "guides", "gear", "releases", "g-next") else " small"
+    return f'<div class="hero{kind}{small}" aria-hidden="true"><img src="{src}" alt=""></div>'
 
 
 def layout(lang, page, title, desc, body, script=""):
@@ -1005,7 +1040,7 @@ def layout(lang, page, title, desc, body, script=""):
 <meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}">
 <meta property="og:site_name" content="{BRAND}">
-<meta property="og:image" content="{SITE_URL}{"/creator-kit/dusk-boulevard-preview.png" if page == "kit" else "/og.png"}">
+<meta property="og:image" content="{SITE_URL}{"/ananta-day.jpg" if page in ("home", "g-next") else "/og.png"}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1236,20 +1271,20 @@ def hub_page(lang):
             ("hub_space_k", "hub_space_h", "hub_space_p", path_for(lang, "size"), "cta_check"),
             ("hub_guides_k", "hub_guides_h", "hub_guides_p", path_for(lang, "guides"), "cta_read"),
             ("hub_gear_k", "hub_gear_h", "hub_gear_p", path_for(lang, "gear"), "cta_gear"),
-            ("hub_next_k", "hub_next_h", "hub_next_p", path_for(lang, "releases"), "cta_cal"),
+            ("hub_next_k", "hub_next_h", "hub_next_p", path_for(lang, "g-next"), "cta_read"),
         )
     )
     buy_html, buy_js = buy_block(lang, "home", t["gear_h"], gear_items(lang, ["ssd", "usb", "cable", "router"]), t["gear_note"])
     body = f"""
-<span class="pill">{escape(C(lang, "live"))}</span>
-<h1>{escape(t["hub_h1"])}</h1>
+{ananta_block(lang)}
+<p class="kicker">{escape(D(lang, "also"))}</p>
+<h2>{escape(t["hub_h1"])}</h2>
 <p class="sub">{escape(t["hub_sub"])}</p>
 <div class="cards">{cards}</div>
-<p class="note">{escape(C(lang, "rel_ananta"))}</p>
 {buy_html}
-{sources_block(lang, ["rockstar_preload", "rockstar_platforms", "ananta_psblog"])}
+{sources_block(lang, ["ananta_psblog", "ananta_date", "rockstar_preload"])}
 """
-    return layout(lang, "home", t["hub_title"], t["hub_desc"], body, buy_js)
+    return layout(lang, "home", D(lang, "title"), D(lang, "desc"), body, buy_js)
 
 
 def guide_landing(lang, page, point_key, cta_page, cta_key, sources, gear=None):
@@ -1260,18 +1295,26 @@ def guide_landing(lang, page, point_key, cta_page, cta_key, sources, gear=None):
     buy_html, buy_js = ("", "")
     if gear:
         buy_html, buy_js = buy_block(lang, page, T[lang]["buy_h"], gear_items(lang, gear), T[lang]["gear_note"])
-    body = f"""
+    if point_key == "next":
+        lead = ananta_block(lang, linked=False)
+    else:
+        lead = f"""
 <span class="pill">{escape(C(lang, "live"))}</span>
 <p class="kicker">{escape(C(lang, kicker))}</p>
 <h1>{escape(C(lang, heading))}</h1>
 <p class="sub">{escape(C(lang, blurb))}</p>
+"""
+    body = f"""
+{lead}
 <ul class="specs">{bullets}</ul>
 <div class="btns"><a class="btn" href="{path_for(lang, cta_page)}">{escape(C(lang, cta_key))}</a>
 <a class="btn ghost" href="{path_for(lang, "guides")}">{escape(C(lang, "nav_guides"))}</a></div>
 {buy_html}
 {sources_block(lang, sources)}
 """
-    return layout(lang, page, C(lang, heading), C(lang, blurb), body, buy_js)
+    title = D(lang, "title") if point_key == "next" else C(lang, heading)
+    desc = D(lang, "desc") if point_key == "next" else C(lang, blurb)
+    return layout(lang, page, title, desc, body, buy_js)
 
 
 def guides_page(lang):
@@ -1571,7 +1614,7 @@ def main():
         write(path_for(lang, "g-miss"), guide_landing(lang, "g-miss", "miss", "guides", "cta_read", ["rockstar_platforms"]))
         write(path_for(lang, "g-perf"), guide_landing(lang, "g-perf", "perf", "help", "open_help", ["rockstar_preload", "androidcentral"], ["cable", "router"]))
         write(path_for(lang, "g-pc"), guide_landing(lang, "g-pc", "pc", "releases", "cta_cal", ["rockstar_platforms"]))
-        write(path_for(lang, "g-next"), guide_landing(lang, "g-next", "next", "releases", "cta_cal", ["ananta_psblog"]))
+        write(path_for(lang, "g-next"), guide_landing(lang, "g-next", "next", "releases", "cta_cal", ["ananta_psblog", "ananta_date"]))
     write(path_for("en", "kit"), kit_page())
     write(path_for("en", "music"), music_page())
     write(path_for("en", "license"), license_page())

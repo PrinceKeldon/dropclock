@@ -36,7 +36,7 @@
       "slug": "ananta",
       "name": "Ananta",
       "release_date": "2027-01-15",
-      "platforms": ["PS5"],
+      "platforms": ["PS5", "PC", "iOS", "Android"],
       "unlock": {
         "mode": "local_midnight",
         "local": "2027-01-15T00:00:00",
@@ -50,6 +50,11 @@
           "key": "ananta_psblog",
           "title": "PlayStation Blog: Ananta launches on PS5 January 15, 2027",
           "url": "https://blog.playstation.com/2026/12/07/ananta-launches-on-ps5-january-15-2027-new-gameplay-revealed/"
+        },
+        {
+          "key": "ananta_date",
+          "title": "Gematsu: ANANTA launches January 15, 2027",
+          "url": "https://www.gematsu.com/2026/08/ananta-launches-january-15-2027"
         }
       ]
     }
