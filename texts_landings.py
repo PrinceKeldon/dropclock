@@ -787,3 +787,147 @@ DROP = {
         "ar": "جانب Nova City من الإطلاق نفسه: ليل ونيون وصالات ألعاب. Chongxiao هي مدينة النهار على البحيرة.",
     },
 }
+
+# SSD comparison on /ps5-storage/best-ssd/. {size} filled by build.py.
+SSD_CMP = {
+    "lead": {
+        "en": "GTA 6 needs up to {size} GB and will not run from a USB stick. That is the whole decision.",
+        "de": "GTA 6 braucht bis zu {size} GB und läuft nicht von einem USB-Stick. Das ist die ganze Entscheidung.",
+        "fr": "GTA 6 demande jusqu'à {size} Go et ne tourne pas depuis une clé USB. C'est toute la décision.",
+        "es": "GTA 6 necesita hasta {size} GB y no funciona desde un USB. Esa es toda la decisión.",
+        "it": "GTA 6 richiede fino a {size} GB e non gira da una chiavetta USB. È tutta la decisione.",
+        "pl": "GTA 6 potrzebuje do {size} GB i nie działa z pendrive'a. To cała decyzja.",
+        "nl": "GTA 6 heeft tot {size} GB nodig en draait niet van een USB-stick. Dat is de hele keuze.",
+        "ar": "تحتاج GTA 6 إلى {size} جيجابايت ولن تعمل من وحدة USB. هذا هو القرار كله.",
+    },
+    "cmp_h": {
+        "en": "1TB or 2TB", "de": "1 TB oder 2 TB", "fr": "1 To ou 2 To",
+        "es": "1 TB o 2 TB", "it": "1 TB o 2 TB", "pl": "1 TB czy 2 TB",
+        "nl": "1 TB of 2 TB", "ar": "1 تيرابايت أم 2",
+    },
+    "col": {
+        "en": ["", "1TB", "2TB"],
+        "de": ["", "1 TB", "2 TB"],
+        "fr": ["", "1 To", "2 To"],
+        "es": ["", "1 TB", "2 TB"],
+        "it": ["", "1 TB", "2 TB"],
+        "pl": ["", "1 TB", "2 TB"],
+        "nl": ["", "1 TB", "2 TB"],
+        "ar": ["", "1 تيرابايت", "2 تيرابايت"],
+    },
+    "rows": {
+        "en": [
+            ["Fits GTA 6", "Yes, then you start deleting", "Yes, with room left"],
+            ["After the game", "Two or three more big titles", "A full library"],
+            ["Verdict", "Only if you already have space", "Buy this"],
+        ],
+        "de": [
+            ["Passt GTA 6", "Ja, dann fängst du an zu löschen", "Ja, mit Reserve"],
+            ["Nach dem Spiel", "Zwei oder drei weitere große Titel", "Eine volle Bibliothek"],
+            ["Urteil", "Nur wenn schon Platz da ist", "Das kaufen"],
+        ],
+        "fr": [
+            ["Tient GTA 6", "Oui, puis vous supprimez", "Oui, avec de la marge"],
+            ["Après le jeu", "Deux ou trois gros titres de plus", "Une ludothèque complète"],
+            ["Verdict", "Seulement si vous avez déjà de la place", "Achetez celui-ci"],
+        ],
+        "es": [
+            ["Cabe GTA 6", "Sí, y luego empiezas a borrar", "Sí, con margen"],
+            ["Después del juego", "Dos o tres títulos grandes más", "Una biblioteca completa"],
+            ["Veredicto", "Solo si ya tienes espacio", "Compra este"],
+        ],
+        "it": [
+            ["Ci sta GTA 6", "Sì, poi inizi a cancellare", "Sì, con margine"],
+            ["Dopo il gioco", "Altri due o tre titoli grandi", "Una libreria intera"],
+            ["Verdetto", "Solo se hai già spazio", "Compra questo"],
+        ],
+        "pl": [
+            ["Mieści GTA 6", "Tak, potem kasujesz", "Tak, z zapasem"],
+            ["Po grze", "Dwa lub trzy duże tytuły", "Cała biblioteka"],
+            ["Werdykt", "Tylko jeśli masz już miejsce", "Kup ten"],
+        ],
+        "nl": [
+            ["Past GTA 6", "Ja, daarna ga je wissen", "Ja, met ruimte over"],
+            ["Na de game", "Nog twee of drie grote titels", "Een volle bibliotheek"],
+            ["Oordeel", "Alleen als je al ruimte hebt", "Koop deze"],
+        ],
+        "ar": [
+            ["تتسع لـ GTA 6", "نعم، ثم تبدأ بالحذف", "نعم، مع هامش"],
+            ["بعد اللعبة", "عنوانان أو ثلاثة كبيرة", "مكتبة كاملة"],
+            ["الحكم", "فقط إذا كان لديك مساحة أصلاً", "اشترِ هذا"],
+        ],
+    },
+    "heat_h": {
+        "en": "The heatsink is not optional",
+        "de": "Der Kühlkörper ist nicht optional",
+        "fr": "Le dissipateur n'est pas optionnel",
+        "es": "El disipador no es opcional",
+        "it": "Il dissipatore non è opzionale",
+        "pl": "Radiator nie jest opcjonalny",
+        "nl": "De heatsink is niet optioneel",
+        "ar": "المشتت الحراري ليس اختيارياً",
+    },
+    "heat_p": {
+        "en": "Sony requires a heatsink. Buy the version that includes one. Do not stack a second heatsink on a drive that already has one. Height limit with the heatsink on: 11.25 mm. Width: 25 mm.",
+        "de": "Sony verlangt einen Kühlkörper. Kaufe die Version, die einen hat. Setze keinen zweiten auf ein Laufwerk, das schon einen hat. Höhenlimit mit Kühlkörper: 11,25 mm. Breite: 25 mm.",
+        "fr": "Sony exige un dissipateur. Prenez la version qui en a un. N'en ajoutez pas un second sur un disque qui en a déjà un. Hauteur max avec dissipateur : 11,25 mm. Largeur : 25 mm.",
+        "es": "Sony exige un disipador. Compra la versión que lo incluye. No pongas un segundo sobre una unidad que ya tiene uno. Límite de altura con disipador: 11,25 mm. Ancho: 25 mm.",
+        "it": "Sony richiede un dissipatore. Compra la versione che lo include. Non aggiungerne un secondo su un'unità che ne ha già uno. Limite di altezza con dissipatore: 11,25 mm. Larghezza: 25 mm.",
+        "pl": "Sony wymaga radiatora. Kup wersję z radiatorem. Nie dokładaj drugiego na dysk, który już go ma. Limit wysokości z radiatorem: 11,25 mm. Szerokość: 25 mm.",
+        "nl": "Sony eist een heatsink. Koop de versie die er een heeft. Zet geen tweede op een schijf die er al een heeft. Hoogtelimiet met heatsink: 11,25 mm. Breedte: 25 mm.",
+        "ar": "تشترط سوني مشتتاً حرارياً. اشترِ النسخة التي تتضمنه. لا تضف مشتتاً ثانياً على وحدة لديها واحد. حد الارتفاع مع المشتت: 11.25 مم. العرض: 25 مم.",
+    },
+    "picks_h": {
+        "en": "Three drives that meet the rules",
+        "de": "Drei Laufwerke, die die Regeln erfüllen",
+        "fr": "Trois disques qui respectent les règles",
+        "es": "Tres unidades que cumplen las reglas",
+        "it": "Tre unità che rispettano le regole",
+        "pl": "Trzy dyski, które spełniają zasady",
+        "nl": "Drie schijven die aan de regels voldoen",
+        "ar": "ثلاث وحدات تفي بالقواعد",
+    },
+    "picks": {
+        "en": [
+            ["WD_BLACK SN850P 2TB", "Sony-licensed for PS5. Heatsink included. This is the safe pick.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2TB", "Up to 7,300 MB/s. Buy the heatsink version, not the bare drive.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2TB", "The value pick when it is in stock with a heatsink.", "Crucial T500 2TB heatsink"],
+        ],
+        "de": [
+            ["WD_BLACK SN850P 2TB", "Von Sony für die PS5 lizenziert. Kühlkörper dabei. Die sichere Wahl.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2TB", "Bis 7.300 MB/s. Nimm die Version mit Kühlkörper, nicht die nackte.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2TB", "Die günstige Wahl, wenn sie mit Kühlkörper vorrätig ist.", "Crucial T500 2TB heatsink"],
+        ],
+        "fr": [
+            ["WD_BLACK SN850P 2 To", "Licence Sony pour PS5. Dissipateur inclus. Le choix sûr.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2 To", "Jusqu'à 7 300 Mo/s. Prenez la version avec dissipateur, pas le disque nu.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2 To", "Le choix budget quand il est en stock avec dissipateur.", "Crucial T500 2TB heatsink"],
+        ],
+        "es": [
+            ["WD_BLACK SN850P 2 TB", "Licencia Sony para PS5. Disipador incluido. La opción segura.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2 TB", "Hasta 7.300 MB/s. Compra la versión con disipador, no la desnuda.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2 TB", "La opción de precio cuando hay stock con disipador.", "Crucial T500 2TB heatsink"],
+        ],
+        "it": [
+            ["WD_BLACK SN850P 2 TB", "Licenza Sony per PS5. Dissipatore incluso. La scelta sicura.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2 TB", "Fino a 7.300 MB/s. Compra la versione con dissipatore, non quella nuda.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2 TB", "La scelta conveniente quando è disponibile con dissipatore.", "Crucial T500 2TB heatsink"],
+        ],
+        "pl": [
+            ["WD_BLACK SN850P 2 TB", "Licencja Sony na PS5. Radiator w zestawie. Bezpieczny wybór.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2 TB", "Do 7 300 MB/s. Kup wersję z radiatorem, nie goły dysk.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2 TB", "Wybór cenowy, gdy jest w magazynie z radiatorem.", "Crucial T500 2TB heatsink"],
+        ],
+        "nl": [
+            ["WD_BLACK SN850P 2 TB", "Sony-licentie voor PS5. Heatsink inbegrepen. De veilige keuze.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2 TB", "Tot 7.300 MB/s. Koop de versie met heatsink, niet de kale.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2 TB", "De prijskeuze als hij op voorraad is met heatsink.", "Crucial T500 2TB heatsink"],
+        ],
+        "ar": [
+            ["WD_BLACK SN850P 2 تيرابايت", "مرخصة من سوني لـ PS5. المشتت مرفق. الخيار الآمن.", "WD_BLACK SN850P 2TB PS5 heatsink"],
+            ["WD_BLACK SN850X 2 تيرابايت", "حتى 7300 ميغابايت/ث. اشترِ نسخة المشتت، لا الوحدة العارية.", "WD Black SN850X 2TB heatsink"],
+            ["Crucial T500 2 تيرابايت", "خيار السعر حين تتوفر مع مشتت.", "Crucial T500 2TB heatsink"],
+        ],
+    },
+}
+

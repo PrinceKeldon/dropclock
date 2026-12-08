@@ -760,7 +760,7 @@ for _lang, _extra in T2.items():
 for _lang, _extra in T3.items():
     T[_lang].update(_extra)
 from texts4 import T4, HEAT, CABLE_Q, ROUTER_Q
-from texts_landings import COPY, POINTS, DROP
+from texts_landings import COPY, POINTS, DROP, SSD_CMP
 for _lang, _extra in T4.items():
     T[_lang].update(_extra)
 LAUNCHED = GAME.get("status") == "launched"
@@ -1373,24 +1373,53 @@ def gear_page(lang):
     return layout(lang, "gear", C(lang, "gear_title"), C(lang, "gear_desc"), body, buy_js)
 
 
+def S(lang, key):
+    val = SSD_CMP[key].get(lang) or SSD_CMP[key]["en"]
+    if isinstance(val, str):
+        return val.replace("{size}", str(GAME.get("storage_gb") or "—"))
+    return val
+
+
 def ssd_page(lang):
     t = T[lang]
     li = lambda k: "".join(f"<li>{escape(x)}</li>" for x in t[k])
-    h = HEAT[lang]
-    items = [("WD Black SN850X", f"WD Black SN850X 2TB {h}"), ("Samsung 990 Pro", f"Samsung 990 Pro 2TB {h}"), ("Lexar NM790", f"Lexar NM790 2TB {h}")]
-    buy_html, buy_js = buy_block(lang, "ssd", t["buy_h"], items, t["ssd_note"])
+    cols = S(lang, "col")
+    rows = "".join(
+        "<tr><th>" + escape(r[0]) + "</th><td>" + escape(r[1]) + "</td><td><b>" + escape(r[2]) + "</b></td></tr>"
+        for r in S(lang, "rows")
+    )
+    picks = S(lang, "picks")
+    cards = "".join(
+        f'<article class="card"><p class="kicker">{escape(name)}</p><p>{escape(blurb)}</p>'
+        f'<a class="btn" rel="sponsored nofollow noopener" target="_blank" data-q="{escape(q)}" href="{escape(affiliate_url(lang, q, "ssd"))}">{escape(t["buy_h"])}</a></article>'
+        for name, blurb, q in picks
+    )
+    buy_js = ""
+    if lang == "en" and not AFFILIATE_TAGS[STORE[lang]].startswith("YOURTAG"):
+        cfg = json.dumps({"tags": {d: tag_for(d, "ssd") for d in ("amazon.com", "amazon.co.uk", "amazon.ca", "amazon.de")}})
+        buy_js = "<script>window.__CFG=" + cfg + ";" + STORE_JS + "</script>"
     body = f"""
+<span class="pill">2TB</span>
 <h1>{escape(t["ssd_h1"])}</h1>
-<p class="sub">{escape(t["ssd_intro"])}</p>
+<p class="sub">{escape(S(lang, "lead"))}</p>
+<h2>{escape(S(lang, "cmp_h"))}</h2>
+<table>
+<thead><tr><th>{escape(cols[0])}</th><th>{escape(cols[1])}</th><th>{escape(cols[2])}</th></tr></thead>
+<tbody>{rows}</tbody>
+</table>
+<h2>{escape(S(lang, "heat_h"))}</h2>
+<p>{escape(S(lang, "heat_p"))}</p>
+<h2>{escape(S(lang, "picks_h"))}</h2>
+<div class="cards">{cards}</div>
+<p class="small">{escape(t["ssd_note"])}</p>
+<p class="small">{escape(t["disclosure"])}</p>
 <h2>{escape(t["ssd_req_h"])}</h2>
 <ul class="specs">{li("ssd_req")}</ul>
-<h2>{escape(t["ssd_picks_h"])}</h2>
-<ul class="specs">{li("ssd_picks")}</ul>
-{buy_html}
 <h2>{escape(t["ssd_avoid_h"])}</h2>
 <ul class="specs">{li("ssd_avoid")}</ul>
-<div class="btns"><a class="btn" href="{path_for(lang, "ext")}">{escape(t["ext_btn"])}</a></div>
-{sources_block(lang, ["sony_m2", "tomshardware"])}
+<div class="btns"><a class="btn" href="{path_for(lang, "size")}">{escape(t["nav_size"])}</a>
+<a class="btn ghost" href="{path_for(lang, "ext")}">{escape(t["ext_btn"])}</a></div>
+{sources_block(lang, ["sony_m2", "tomshardware", "rockstar_preload"])}
 """
     return layout(lang, "ssd", t["ssd_title"], t["ssd_desc"], body, buy_js)
 
