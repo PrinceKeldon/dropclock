@@ -12,7 +12,7 @@
         "utc": null
       },
       "storage_gb": 212,
-      "facts_checked": "2026-12-06",
+      "facts_checked": "2026-12-08",
       "status": "launched",
       "sources": [
         {
@@ -33,19 +33,25 @@
       ]
     },
     {
-      "slug": "example-upcoming",
-      "name": "Example Upcoming Title",
-      "release_date": "2027-03-15",
-      "platforms": ["PS5", "Xbox Series X|S", "PC"],
+      "slug": "ananta",
+      "name": "Ananta",
+      "release_date": "2027-01-15",
+      "platforms": ["PS5"],
       "unlock": {
-        "mode": "global_utc",
-        "local": null,
-        "utc": "2027-03-15T17:00:00Z"
+        "mode": "local_midnight",
+        "local": "2027-01-15T00:00:00",
+        "utc": null
       },
-      "storage_gb": 95,
-      "facts_checked": "2026-12-06",
+      "storage_gb": null,
+      "facts_checked": "2026-12-08",
       "status": "upcoming",
-      "sources": []
+      "sources": [
+        {
+          "key": "ananta_psblog",
+          "title": "PlayStation Blog: Ananta launches on PS5 January 15, 2027",
+          "url": "https://blog.playstation.com/2026/12/07/ananta-launches-on-ps5-january-15-2027-new-gameplay-revealed/"
+        }
+      ]
     }
   ],
   "sources": [

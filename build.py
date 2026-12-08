@@ -45,8 +45,21 @@ GAME = next(g for g in DATA["games"] if g["slug"] == DATA["featured"])
 GAMES = DATA["games"]  # full catalog for multi-game pages
 UNLOCK_UTC = GAME["unlock"].get("utc")        # set to e.g. "2026-11-19T05:00:00Z" once one official time exists
 TARGET_LOCAL = GAME["unlock"]["local"]
-SRC = {x["key"]: x for x in GAME["sources"] + DATA.get("sources", [])}
-PAGES = ("home", "hw", "size", "help", "ext", "ssd", "releases")
+SRC = {}
+for _g in GAMES:
+    for _x in _g.get("sources", []):
+        SRC[_x["key"]] = _x
+for _x in DATA.get("sources", []):
+    SRC[_x["key"]] = _x
+PAGES = ("home", "hw", "size", "help", "ext", "ssd", "releases", "guides", "gear",
+         "g-money", "g-miss", "g-perf", "g-pc", "g-next")
+GUIDE_PATH = {
+    "g-money": "guides/money/",
+    "g-miss": "guides/missables/",
+    "g-perf": "guides/performance/",
+    "g-pc": "guides/pc/",
+    "g-next": "guides/next/",
+}
 SOLO_PAGES = ("kit", "music", "license")
 NOINDEX_PAGES = ("music", "license")
 with open("music.json", encoding="utf-8") as _m:
@@ -747,9 +760,22 @@ for _lang, _extra in T2.items():
 for _lang, _extra in T3.items():
     T[_lang].update(_extra)
 from texts4 import T4, HEAT, CABLE_Q, ROUTER_Q
+from texts_landings import COPY, POINTS
 for _lang, _extra in T4.items():
     T[_lang].update(_extra)
 LAUNCHED = GAME.get("status") == "launched"
+
+
+def C(lang, key):
+    text = COPY[key].get(lang) or COPY[key]["en"]
+    size = GAME.get("storage_gb")
+    return text.replace("{size}", str(size) if size else "—")
+
+
+def points(lang, key):
+    rows = POINTS[key].get(lang) or POINTS[key]["en"]
+    size = str(GAME.get("storage_gb") or "—")
+    return [row.replace("{size}", size) for row in rows]
 
 
 def _finalize_texts():
@@ -776,30 +802,50 @@ def _finalize_texts():
 _finalize_texts()
 
 CSS = """
-:root{--bg:#1b1f52;--ink:#fff6e8;--mut:#cdc6f0;--pink:#e17fae;--apricot:#f6aa7a;--teal:#3fd0c9;--gold:#f6cf7a;--line:rgba(205,198,240,.28)}
+:root{--bg:#07060f;--ink:#f6f1ff;--mut:#c9bddf;--pink:#ff4d8d;--apricot:#ffb35a;--teal:#3ee0c5;--gold:#ffe16b;--line:rgba(255,225,107,.22)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{color-scheme:dark}
-body{margin:0;background:linear-gradient(180deg,#4d52b8 0,#2d2f76 320px,var(--bg) 640px) no-repeat,var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 56px}
+body{margin:0;background:
+  radial-gradient(900px 420px at 80% -10%,rgba(255,77,141,.35),transparent 60%),
+  radial-gradient(700px 380px at 0% 0%,rgba(62,224,197,.18),transparent 55%),
+  linear-gradient(180deg,#14081c 0,#07060f 520px);
+  color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 64px}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
-header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-.brand{font:900 1.45rem/1 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
-.brand::before{content:"";display:inline-block;width:.8em;height:.8em;margin-inline-end:.45em;border-radius:50%;background:linear-gradient(180deg,var(--gold),var(--pink));vertical-align:-.05em}
-nav{display:flex;flex-wrap:wrap;gap:4px 0}
-nav a,.langs a{color:var(--mut);text-decoration:none;margin-inline-end:16px;white-space:nowrap}
+header{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.brand{font:900 1.35rem/1 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.brand::before{content:"";display:inline-block;width:.85em;height:.85em;margin-inline-end:.45em;border-radius:8px;background:center/cover url("/icon.jpg"),linear-gradient(180deg,var(--gold),var(--pink));vertical-align:-.12em;box-shadow:0 0 18px rgba(255,77,141,.55)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a,.langs a{color:var(--mut);text-decoration:none;white-space:nowrap}
+nav a{border:1px solid transparent;border-radius:999px;padding:6px 10px}
 nav a:hover,.langs a:hover{color:var(--ink)}
-nav a.on,.langs a.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--gold)}
-.langs{display:flex;flex-wrap:wrap;gap:6px 0;padding:12px 0 0;font-size:.92rem}
-.hero{position:relative;height:220px;margin:14px 0 0;overflow:hidden;border-radius:18px;box-shadow:0 18px 50px rgba(15,16,51,.45)}
-.hero svg{position:absolute;inset:0;width:100%;height:100%}
-.hero.small{height:120px}
-h1{font:900 clamp(2rem,6.5vw,3.1rem)/1.06 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;margin:30px 0 10px;text-wrap:balance}
-h2{font-size:1.25rem;margin:30px 0 8px}
-html[lang=ar] h1,html[lang=ar] .brand,html[lang=ar] .cd b{font-family:system-ui,"Noto Sans Arabic",sans-serif;letter-spacing:0}
-.sub{color:var(--mut);margin:0 0 20px;max-width:62ch}
-.note{border-inline-start:4px solid var(--gold);padding:10px 14px;background:rgba(246,207,122,.1);border-start-end-radius:10px;border-end-end-radius:10px;color:var(--mut);font-size:.95rem;max-width:68ch}
-.cd{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.06)}
+nav a.on{color:#14081c;background:linear-gradient(90deg,var(--gold),var(--apricot));font-weight:800}
+.langs{display:flex;flex-wrap:wrap;gap:8px 14px;padding:12px 0 0;font-size:.92rem}
+.langs a.on{color:var(--gold);font-weight:700}
+.hero{position:relative;height:280px;margin:16px 0 0;overflow:hidden;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,225,107,.35)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(7,6,15,.78));pointer-events:none}
+.hero img,.hero svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero.small{height:160px}
+.kicker{display:inline-block;margin:22px 0 0;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.pill{display:inline-block;margin:18px 0 0;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{font:900 clamp(2rem,6vw,3.3rem)/1.02 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;margin:8px 0 10px;text-wrap:balance}
+h2{font-size:1.2rem;margin:0 0 6px}
+html[lang=ar] h1,html[lang=ar] .brand,html[lang=ar] .cd b{font-family:system-ui,"Noto Sans Arabic",sans-serif;letter-spacing:0;text-transform:none}
+.sub{color:var(--mut);margin:0 0 8px;max-width:68ch}
+.note{border-inline-start:4px solid var(--gold);padding:10px 14px;background:rgba(255,225,107,.08);border-start-end-radius:10px;border-end-end-radius:10px;color:var(--mut);font-size:.95rem;max-width:72ch}
+.cards{display:grid;grid-template-columns:1fr;gap:14px;margin:22px 0}
+@media(min-width:740px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.25);transition:transform .15s,border-color .15s}
+a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;min-height:100%}
+a.card:hover{border-color:var(--pink);transform:translateY(-2px)}
+a.card .kicker,section.card .kicker{margin:0 0 8px}
+a.card h2{margin-top:0}
+a.card p{flex:1;margin:.35rem 0 .8rem;color:var(--mut)}
+.card p{margin:.35rem 0 .8rem;color:var(--mut)}
+a.card .btn{align-self:flex-start;margin-top:8px}
+a.brand{color:inherit;text-decoration:none}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.04)}
 .cd div{padding:16px 4px 12px;text-align:center}
 .cd div+div{border-inline-start:1px solid var(--line)}
 .cd b{display:block;font:900 clamp(2rem,9vw,3.4rem)/1.05 "Arial Black","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -810,21 +856,21 @@ th{color:var(--teal);font-weight:600;font-size:.9rem}
 tbody tr:last-child td{border-bottom:0}
 ul.specs{padding-inline-start:20px}
 ul.specs li{margin:8px 0}
-.kit-note{}
 audio{width:100%;max-width:420px;margin:6px 0 10px}
 h3{font-size:1.1rem;margin:22px 0 6px}
 .kitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin:22px 0}
 .kit{margin:0}.kit img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
 .kit figcaption{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-.btn{display:inline-block;background:linear-gradient(90deg,var(--gold),var(--apricot));color:#1b1f52;text-decoration:none;padding:12px 18px;border-radius:999px;font-weight:800;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(246,170,122,.35)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--gold),var(--apricot));color:#1a1020;text-decoration:none;padding:11px 16px;border-radius:999px;font-weight:800;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(255,77,141,.35)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .small{color:var(--mut);font-size:.85rem}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 table.releases{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.95rem}
-table.releases th,table.releases td{padding:.6rem .5rem;text-align:start;border-bottom:1px solid #2a2f5a}
-table.releases th{font-weight:600;color:#aab}
+table.releases th,table.releases td{padding:.6rem .5rem;text-align:start;border-bottom:1px solid var(--line)}
+table.releases th{font-weight:600;color:var(--teal)}
 table.releases .muted{opacity:.6}
 """
 
@@ -843,6 +889,12 @@ def path_for(lang, page, game_slug=None):
         return "/music/"
     if page == "license":
         return "/music/license/"
+    if page == "guides":
+        return f"{base}guides/"
+    if page in GUIDE_PATH:
+        return f"{base}{GUIDE_PATH[page]}"
+    if page == "gear":
+        return f"{base}gear/"
     if page == "ext":
         return f"{base}ps5-storage/external-vs-internal/"
     if page == "ssd":
@@ -862,7 +914,7 @@ def affiliate_url(lang, query, page=None):
     return f"https://www.{domain}/s?k={quote_plus(query)}&tag={tag_for(domain, page)}"
 
 
-def buy_block(lang, page, heading, items, note=""):
+def buy_block(lang, page, heading, items, note="", disclose=True):
     """Affiliate buttons for one page: returns (html, script). items = [(label, query)].
     Hidden when the store has no real tag yet (Arabic)."""
     t = T[lang]
@@ -873,8 +925,9 @@ def buy_block(lang, page, heading, items, note=""):
         for label, q in items
     )
     html = (f'<h2>{escape(heading)}</h2><div class="btns">{btns}</div>'
-            + (f'<p class="small">{escape(note)}</p>' if note else "")
-            + f'<p class="small">{escape(t["disclosure"])}</p>')
+            + (f'<p class="small">{escape(note)}</p>' if note else ""))
+    if disclose:
+        html += f'<p class="small">{escape(t["disclosure"])}</p>'
     script = ""
     if lang == "en":
         cfg = json.dumps({"tags": {d: tag_for(d, page) for d in ("amazon.com", "amazon.co.uk", "amazon.ca", "amazon.de")}})
@@ -901,8 +954,14 @@ FAVICON = (
 
 
 def hero(page):
-    size = "" if page == "home" else " small"
-    return '<div class="hero' + size + '" aria-hidden="true">' + HERO_SVG + '</div>'
+    if page in ("gear", "ssd", "hw", "ext", "g-perf"):
+        src = "/gear.jpg"
+    elif page in ("guides", "g-money", "g-miss"):
+        src = "/guides.jpg"
+    else:
+        src = "/hero.jpg"
+    small = "" if page in ("home", "guides", "gear", "releases") else " small"
+    return f'<div class="hero{small}" aria-hidden="true"><img src="{src}" alt=""></div>'
 
 
 def layout(lang, page, title, desc, body, script=""):
@@ -920,10 +979,13 @@ def layout(lang, page, title, desc, body, script=""):
     )
     nav = (
         f'<a href="{path_for(lang, "home")}"{" class=on" if page == "home" else ""}>{escape(t["nav_home"])}</a>'
+        f'<a href="{path_for(lang, "guides")}"{" class=on" if page == "guides" or page.startswith("g-") else ""}>{escape(C(lang, "nav_guides"))}</a>'
+        f'<a href="{path_for(lang, "gear")}"{" class=on" if page == "gear" else ""}>{escape(C(lang, "nav_gear"))}</a>'
         f'<a href="{path_for(lang, "releases")}"{" class=on" if page == "releases" else ""}>{escape(t.get("nav_releases", "Releases"))}</a>'
         f'<a href="{path_for(lang, "size")}"{" class=on" if page == "size" else ""}>{escape(t["nav_size"])}</a>'
-        f'<a href="{path_for(lang, "help")}"{" class=on" if page == "help" else ""}>{escape(t["nav_help"])}</a>'
-        f'<a href="{path_for(lang, "hw")}"{" class=on" if page == "hw" else ""}>{escape(t["nav_hw"])}</a>'
+    )
+    og = "/creator-kit/dusk-boulevard-preview.png" if page == "kit" else (
+        "/gear.jpg" if page in ("gear", "ssd", "hw", "ext") else "/hero.jpg"
     )
     canonical = f'{SITE_URL}{path_for(lang, page)}'
     return f"""<!doctype html>
@@ -935,8 +997,8 @@ def layout(lang, page, title, desc, body, script=""):
 <meta name="description" content="{escape(desc)}">
 {'<meta name="robots" content="noindex,nofollow">' if page in NOINDEX_PAGES else ""}
 <link rel="canonical" href="{canonical}">
-<link rel="icon" href="{FAVICON}">
-<meta name="theme-color" content="#4d52b8">
+<link rel="icon" href="/icon.jpg">
+<meta name="theme-color" content="#07060f">
 {alts}
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(desc)}">
@@ -954,7 +1016,7 @@ def layout(lang, page, title, desc, body, script=""):
 </head>
 <body>
 <div class="wrap">
-<header><span class="brand">{BRAND}</span><nav>{nav}</nav></header>
+<header><a class="brand" href="{path_for(lang, "home")}">{BRAND}</a><nav>{nav}</nav></header>
 <div class="langs">{langs}</div>
 {hero(page)}
 {body}
@@ -1165,25 +1227,114 @@ def help_page(lang):
 def hub_page(lang):
     t = T[lang]
     cards = "".join(
-        f'<h2>{escape(t[h])}</h2><p>{escape(t[b])}</p><div class="btns"><a class="btn" href="{path_for(lang, pg)}">{escape(t[lbl])}</a></div>'
-        for h, b, pg, lbl in (("c1_h", "c1", "size", "nav_size"), ("c2_h", "c2", "help", "nav_help"), ("c3_h", "c3", "ssd", "ssd_btn"))
+        f'<a class="card" href="{href}">'
+        f'<span class="kicker">{escape(C(lang, k))}</span>'
+        f'<h2>{escape(C(lang, h))}</h2>'
+        f'<p>{escape(C(lang, p))}</p>'
+        f'<span class="btn">{escape(C(lang, lbl))}</span></a>'
+        for k, h, p, href, lbl in (
+            ("hub_space_k", "hub_space_h", "hub_space_p", path_for(lang, "size"), "cta_check"),
+            ("hub_guides_k", "hub_guides_h", "hub_guides_p", path_for(lang, "guides"), "cta_read"),
+            ("hub_gear_k", "hub_gear_h", "hub_gear_p", path_for(lang, "gear"), "cta_gear"),
+            ("hub_next_k", "hub_next_h", "hub_next_p", path_for(lang, "releases"), "cta_cal"),
+        )
     )
     buy_html, buy_js = buy_block(lang, "home", t["gear_h"], gear_items(lang, ["ssd", "usb", "cable", "router"]), t["gear_note"])
     body = f"""
+<span class="pill">{escape(C(lang, "live"))}</span>
 <h1>{escape(t["hub_h1"])}</h1>
 <p class="sub">{escape(t["hub_sub"])}</p>
-{cards}
+<div class="cards">{cards}</div>
+<p class="note">{escape(C(lang, "rel_ananta"))}</p>
 {buy_html}
-{sources_block(lang, ["rockstar_preload", "rockstar_platforms"])}
+{sources_block(lang, ["rockstar_preload", "rockstar_platforms", "ananta_psblog"])}
 """
     return layout(lang, "home", t["hub_title"], t["hub_desc"], body, buy_js)
+
+
+def guide_landing(lang, page, point_key, cta_page, cta_key, sources, gear=None):
+    kicker = {"money": "g_money_k", "miss": "g_miss_k", "perf": "g_perf_k", "pc": "g_pc_k", "next": "g_next_k"}[point_key]
+    heading = kicker.replace("_k", "_h")
+    blurb = kicker.replace("_k", "_p")
+    bullets = "".join(f"<li>{escape(x)}</li>" for x in points(lang, point_key))
+    buy_html, buy_js = ("", "")
+    if gear:
+        buy_html, buy_js = buy_block(lang, page, T[lang]["buy_h"], gear_items(lang, gear), T[lang]["gear_note"])
+    body = f"""
+<span class="pill">{escape(C(lang, "live"))}</span>
+<p class="kicker">{escape(C(lang, kicker))}</p>
+<h1>{escape(C(lang, heading))}</h1>
+<p class="sub">{escape(C(lang, blurb))}</p>
+<ul class="specs">{bullets}</ul>
+<div class="btns"><a class="btn" href="{path_for(lang, cta_page)}">{escape(C(lang, cta_key))}</a>
+<a class="btn ghost" href="{path_for(lang, "guides")}">{escape(C(lang, "nav_guides"))}</a></div>
+{buy_html}
+{sources_block(lang, sources)}
+"""
+    return layout(lang, page, C(lang, heading), C(lang, blurb), body, buy_js)
+
+
+def guides_page(lang):
+    sections = []
+    for kicker, heading, body_key, href, label in (
+        ("g_money_k", "g_money_h", "g_money_p", path_for(lang, "g-money"), "cta_read"),
+        ("g_miss_k", "g_miss_h", "g_miss_p", path_for(lang, "g-miss"), "cta_read"),
+        ("g_perf_k", "g_perf_h", "g_perf_p", path_for(lang, "g-perf"), "cta_read"),
+        ("g_pc_k", "g_pc_h", "g_pc_p", path_for(lang, "g-pc"), "cta_read"),
+        ("g_next_k", "g_next_h", "g_next_p", path_for(lang, "g-next"), "cta_read"),
+    ):
+        link = T[lang]["nav_help"] if label == "nav_help" else C(lang, label)
+        sections.append(
+            f'<a class="card" href="{href}">'
+            f'<span class="kicker">{escape(C(lang, kicker))}</span>'
+            f'<h2>{escape(C(lang, heading))}</h2>'
+            f'<p>{escape(C(lang, body_key))}</p>'
+            f'<span class="btn">{escape(link)}</span>'
+            f'</a>'
+        )
+    body = f"""
+<span class="pill">{escape(C(lang, "live"))}</span>
+<h1>{escape(C(lang, "guides_h1"))}</h1>
+<p class="sub">{escape(C(lang, "guides_sub"))}</p>
+<div class="cards">{"".join(sections)}</div>
+"""
+    return layout(lang, "guides", C(lang, "guides_title"), C(lang, "guides_desc"), body)
+
+
+def gear_page(lang):
+    t = T[lang]
+    blocks = []
+    for heading, text in (
+        ("gear_ssd_h", "gear_ssd_p"),
+        ("gear_usb_h", "gear_usb_p"),
+        ("gear_head_h", "gear_head_p"),
+        ("gear_net_h", "gear_net_p"),
+    ):
+        blocks.append(
+            f'<section class="card"><h2>{escape(C(lang, heading))}</h2>'
+            f'<p>{escape(C(lang, text))}</p></section>'
+        )
+    items = gear_items(lang, ["ssd", "usb", "cable", "router"]) + [(C(lang, "hs_label"), C(lang, "hs_q"))]
+    buy_html, buy_js = buy_block(lang, "gear", t["buy_h"], items, C(lang, "gear_price"))
+    body = f"""
+<span class="pill">{escape(C(lang, "live"))}</span>
+<h1>{escape(C(lang, "gear_h1"))}</h1>
+<p class="sub">{escape(C(lang, "gear_sub"))}</p>
+<div class="cards">{"".join(blocks)}</div>
+<p class="note">{escape(C(lang, "rel_ananta"))}</p>
+{buy_html}
+<div class="btns"><a class="btn" href="{path_for(lang, "size")}">{escape(C(lang, "open_calc"))}</a>
+<a class="btn ghost" href="{path_for(lang, "ssd")}">{escape(t["ssd_btn"])}</a></div>
+{sources_block(lang, ["sony_m2", "sony_usb", "tomshardware"])}
+"""
+    return layout(lang, "gear", C(lang, "gear_title"), C(lang, "gear_desc"), body, buy_js)
 
 
 def ssd_page(lang):
     t = T[lang]
     li = lambda k: "".join(f"<li>{escape(x)}</li>" for x in t[k])
     h = HEAT[lang]
-    items = [("WD Black SN850X", f"WD Black SN850X 2TB {h}"), ("Samsung 990 Pro", f"Samsung 990 Pro 2TB {h}"), ("Addlink A93", "Addlink A93 2TB")]
+    items = [("WD Black SN850X", f"WD Black SN850X 2TB {h}"), ("Samsung 990 Pro", f"Samsung 990 Pro 2TB {h}"), ("Lexar NM790", f"Lexar NM790 2TB {h}")]
     buy_html, buy_js = buy_block(lang, "ssd", t["buy_h"], items, t["ssd_note"])
     body = f"""
 <h1>{escape(t["ssd_h1"])}</h1>
@@ -1414,6 +1565,13 @@ def main():
         write(path_for(lang, "help"), help_page(lang))
         write(path_for(lang, "ext"), ext_page(lang))
         write(path_for(lang, "ssd"), ssd_page(lang))
+        write(path_for(lang, "guides"), guides_page(lang))
+        write(path_for(lang, "gear"), gear_page(lang))
+        write(path_for(lang, "g-money"), guide_landing(lang, "g-money", "money", "size", "open_calc", ["rockstar_preload"]))
+        write(path_for(lang, "g-miss"), guide_landing(lang, "g-miss", "miss", "guides", "cta_read", ["rockstar_platforms"]))
+        write(path_for(lang, "g-perf"), guide_landing(lang, "g-perf", "perf", "help", "open_help", ["rockstar_preload", "androidcentral"], ["cable", "router"]))
+        write(path_for(lang, "g-pc"), guide_landing(lang, "g-pc", "pc", "releases", "cta_cal", ["rockstar_platforms"]))
+        write(path_for(lang, "g-next"), guide_landing(lang, "g-next", "next", "releases", "cta_cal", ["ananta_psblog"]))
     write(path_for("en", "kit"), kit_page())
     write(path_for("en", "music"), music_page())
     write(path_for("en", "license"), license_page())

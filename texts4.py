@@ -12,10 +12,10 @@ ROUTER_Q = {"en": "Wi-Fi 6 router", "de": "WLAN Router WiFi 6", "fr": "routeur W
 T4 = {
 "en": dict(
  nav_home="Home",
- hub_title="GTA 6 setup and fixes for PS5 and Xbox",
- hub_desc="GTA 6 needs up to 212 GB of free space. Check your room, fix slow downloads and see which PS5 SSD works. Every fact is sourced.",
- hub_h1="GTA 6 setup and fixes",
- hub_sub="Space, downloads and storage for PS5 and Xbox Series X|S, built from official sources.",
+ hub_title="GTA 6 setup, storage and gear",
+ hub_desc="GTA 6 needs up to 212 GB. Check your free space, fix a slow download, and see which PS5 SSD is worth opening. Every fact is sourced.",
+ hub_h1="GTA 6 is out. Your console might not be ready.",
+ hub_sub="Storage, a working download and the gear that actually helps. Built from official pages, not rumor threads.",
  c1_h="How much space do you need?", c1="Rockstar says up to {size} GB. Check yours with the calculator.",
  c2_h="Download stuck or slow?", c2="Rockstar's checklist, plus network tips for slow speeds.",
  c3_h="Need more storage?", c3="What Sony requires of an M.2 SSD, and which drives fit.",
@@ -30,7 +30,7 @@ T4 = {
  ssd_req_h="What Sony requires",
  ssd_req=["PCIe Gen4 x4 NVMe SSD with a Key M socket. SATA M.2 drives are not supported.", "Read speed of 5,500 MB/s or faster is recommended.", "Capacity from 250 GB to 8 TB.", "It needs a heatsink or heat transfer sheet. Don't add a second heatsink to a drive that has one built in.", "Size limits including the heatsink: 25 mm wide and 11.25 mm thick."],
  ssd_picks_h="Drives that meet these rules",
- ssd_picks=["WD Black SN850X: Tom's Hardware's best overall. Up to 7,300 MB/s, 1 TB to 8 TB, heatsink optional, so buy the heatsink version or fit your own.", "Samsung 990 Pro: Tom's Hardware's alternate pick. 7,450 MB/s, a PS5-compliant heatsink version is offered.", "Addlink A93: Tom's Hardware's best budget M.2. Up to 7,400 MB/s, heatsink included."],
+ ssd_picks=["WD Black SN850X: Tom's Hardware's best overall (22 Nov 2026). Up to 7,300 MB/s. Buy the heatsink version, or fit your own under Sony's height limit.", "Samsung 990 Pro: Tom's Hardware's alternate. 7,450 MB/s, with a PS5-compliant heatsink version.", "Lexar NM790 or Crucial P310: often the cheaper in-stock heatsink drives. Confirm PCIe Gen4, 5,500 MB/s or faster, and a heatsink before you buy. Prices move daily."],
  ssd_avoid_h="Skip these",
  ssd_avoid=["SATA M.2 drives and anything that is not PCIe Gen4.", "A bare drive with no heatsink, unless you add one that keeps you under 11.25 mm.", "A drive with a built-in heatsink plus a second one.", "Drives wider than 25 mm or taller than 11.25 mm with the heatsink on."],
  ssd_note="Check that the listing shows the heatsink version and the capacity you want. Prices and stock change.",
