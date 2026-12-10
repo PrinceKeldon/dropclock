@@ -1352,12 +1352,16 @@ def gear_page(lang):
         ("gear_usb_h", "gear_usb_p"),
         ("gear_head_h", "gear_head_p"),
         ("gear_net_h", "gear_net_p"),
+        ("gear_pc_h", "gear_pc_p"),
     ):
         blocks.append(
             f'<section class="card"><h2>{escape(C(lang, heading))}</h2>'
             f'<p>{escape(C(lang, text))}</p></section>'
         )
-    items = gear_items(lang, ["ssd", "usb", "cable", "router"]) + [(C(lang, "hs_label"), C(lang, "hs_q"))]
+    items = gear_items(lang, ["ssd", "usb", "cable", "router"]) + [
+        (C(lang, "hs_label"), C(lang, "hs_q")),
+        (C(lang, "cap_label"), C(lang, "cap_q")),
+    ]
     buy_html, buy_js = buy_block(lang, "gear", t["buy_h"], items, C(lang, "gear_price"))
     body = f"""
 <span class="pill">{escape(C(lang, "live"))}</span>
@@ -1368,7 +1372,7 @@ def gear_page(lang):
 {buy_html}
 <div class="btns"><a class="btn" href="{path_for(lang, "size")}">{escape(C(lang, "open_calc"))}</a>
 <a class="btn ghost" href="{path_for(lang, "ssd")}">{escape(t["ssd_btn"])}</a></div>
-{sources_block(lang, ["sony_m2", "sony_usb", "tomshardware"])}
+{sources_block(lang, ["sony_m2", "sony_usb", "sony_remote", "tomshardware"])}
 """
     return layout(lang, "gear", C(lang, "gear_title"), C(lang, "gear_desc"), body, buy_js)
 
